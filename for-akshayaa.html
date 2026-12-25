@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Akshayaa — A Letter from Kunal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --paper: #fcf8f1;
+      --paper-edge: #e3d6c4;
+      --env-front: #f3eadc;
+      --env-flap: #eadfcd;
+      --backdrop: #ece4d8;
+      --ink: #2c231c;
+      --ink-soft: #635548;
+      --ink-faint: #8e7e6f;
+      --seal: #9c3d4c;
+      --seal-dark: #742834;
+      --rule: rgba(65, 48, 36, 0.14);
+      --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+      --script: 'Snell Roundhand', 'Apple Chancery', 'Brush Script MT', Georgia, serif;
+    }
+
+    html[data-theme="evening"] {
+      --paper: #231e1b;
+      --paper-edge: #3a312b;
+      --env-front: #2a2420;
+      --env-flap: #231e1b;
+      --backdrop: #171311;
+      --ink: #efe6da;
+      --ink-soft: #bcaea0;
+      --ink-faint: #8f8072;
+      --seal: #b64e5f;
+      --seal-dark: #7f2f3c;
+      --rule: rgba(239, 230, 218, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--backdrop);
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      color: var(--ink);
+      font-family: var(--serif);
+      line-height: 1.85;
+      transition: background-color 0.45s ease, color 0.45s ease;
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: var(--seal);
+      opacity: 0.78;
+      z-index: 50;
+      transition: width 0.12s linear;
+    }
+
+    .top-btn {
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink-soft);
+      font-family: var(--serif);
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .top-btn:hover {
+      color: var(--ink);
+      border-color: var(--seal);
+      transform: translateY(-1px);
+    }
+
+    /* Envelope */
+    .env-stage {
+      transition: opacity 0.55s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .env-stage.is-hidden {
+      opacity: 0;
+      transform: translateY(-20px) scale(0.97);
+      pointer-events: none;
+      display: none;
+    }
+
+    .envelope {
+      position: relative;
+      width: min(430px, 100%);
+      aspect-ratio: 1.52 / 1;
+      background: var(--env-front);
+      border: 1px solid var(--paper-edge);
+      border-radius: 6px;
+      box-shadow: 0 22px 52px rgba(40, 28, 18, 0.14), 0 4px 10px rgba(40, 28, 18, 0.06);
+      cursor: pointer;
+      perspective: 1200px;
+      transition: transform 0.35s ease;
+    }
+    .envelope:hover { transform: translateY(-4px); }
+
+    .env-peek {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      top: 10%;
+      bottom: 8%;
+      background: var(--paper);
+      border: 1px solid var(--paper-edge);
+      border-radius: 3px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: italic;
+      font-size: 1.35rem;
+      color: var(--ink-soft);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+    }
+
+    .env-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      border-radius: 5px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .env-pocket::before, .env-pocket::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+    .env-pocket::before {
+      background: var(--env-flap);
+      clip-path: polygon(0 0, 50% 54%, 0 100%);
+    }
+    .env-pocket::after {
+      background: var(--env-flap);
+      clip-path: polygon(100% 0, 50% 54%, 100% 100%);
+      filter: brightness(0.985);
+    }
+
+    .env-bottom {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      border-radius: 5px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .env-bottom::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--env-front);
+      clip-path: polygon(0 100%, 50% 47%, 100% 100%);
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 58%;
+      z-index: 6;
+      transform-origin: top center;
+      transition: transform 0.7s cubic-bezier(0.32, 0.72, 0, 1);
+      filter: drop-shadow(0 5px 8px rgba(40, 28, 18, 0.1));
+    }
+    .env-flap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--env-flap);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-top-left-radius: 5px;
+      border-top-right-radius: 5px;
+    }
+
+    .seal-btn {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 8;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 0;
+      cursor: pointer;
+      color: #fbf3e7;
+      font-family: var(--serif);
+      font-size: 1.4rem;
+      font-style: italic;
+      background: radial-gradient(circle at 34% 30%, #c05262 0%, var(--seal) 58%, var(--seal-dark) 100%);
+      box-shadow: 0 5px 14px rgba(156, 61, 76, 0.3), inset 0 2px 3px rgba(255, 220, 225, 0.35);
+      transition: transform 0.25s ease, opacity 0.3s ease;
+    }
+    .seal-btn::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1px solid rgba(251, 243, 231, 0.35);
+    }
+    .seal-btn:hover { transform: translate(-50%, -50%) scale(1.07); }
+
+    .envelope.is-opening .seal-btn { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    .envelope.is-opening .env-flap { transform: rotateX(175deg); z-index: 1; }
+    .envelope.is-opening .env-peek { transform: translateY(-48%); }
+
+    /* Letter sheet */
+    .letter-sheet {
+      background-color: var(--paper);
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23p)' opacity='0.032'/%3E%3C/svg%3E");
+      border: 1px solid var(--paper-edge);
+      box-shadow: 0 16px 48px rgba(38, 26, 18, 0.11), 0 2px 6px rgba(38, 26, 18, 0.05);
+      border-radius: 4px;
+      transition: background-color 0.45s ease, border-color 0.45s ease;
+    }
+
+    .emphasis-line {
+      color: var(--seal);
+      font-size: clamp(1.38rem, 3.2vw, 1.72rem);
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.38;
+      margin: 1.7em auto;
+    }
+    html[data-theme="evening"] .emphasis-line {
+      color: #dd8492;
+    }
+    .emphasis-closing {
+      color: var(--ink) !important;
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.is-in { opacity: 1; transform: translateY(0); }
+
+    .sig {
+      font-family: var(--script);
+      font-size: clamp(1.9rem, 4.6vw, 2.35rem);
+      line-height: 1.1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div id="progress-bar" class="progress-bar" aria-hidden="true"></div>
+
+  <div class="fixed top-4 right-4 z-40">
+    <button id="theme-toggle" type="button" class="top-btn">Evening</button>
+  </div>
+
+  <!-- Stage 1: Sealed Envelope -->
+  <section id="env-stage" class="env-stage min-h-screen flex flex-col items-center justify-center px-5 py-12">
+    <p class="uppercase tracking-[0.22em] text-xs mb-7" style="color: var(--ink-faint);">
+      A quiet note for you
+    </p>
+
+    <div id="envelope" class="envelope" role="button" tabindex="0" aria-label="Open letter for Akshayaa">
+      <div class="env-peek" aria-hidden="true">Akshayaa,</div>
+      <div class="env-pocket" aria-hidden="true"></div>
+      <div class="env-bottom" aria-hidden="true"></div>
+      <div class="absolute z-10 left-0 right-0 bottom-[14%] text-center pointer-events-none px-4" aria-hidden="true">
+        <span class="block uppercase tracking-[0.22em] text-xs" style="color: var(--ink-faint);">For</span>
+        <span class="block text-3xl sm:text-4xl italic font-normal" style="color: var(--ink);">Akshayaa</span>
+      </div>
+      <div class="env-flap" aria-hidden="true"></div>
+      <button id="seal-btn" type="button" class="seal-btn" aria-label="Break seal and open letter">K</button>
+    </div>
+
+    <div class="mt-8 flex flex-col items-center gap-2">
+      <button id="open-text-btn" type="button" class="text-sm pb-1 cursor-pointer border-b bg-transparent"
+              style="color: var(--ink-soft); border-color: var(--rule); font-family: var(--serif);">
+        Tap the seal to read
+      </button>
+      <p class="text-xs italic m-0" style="color: var(--ink-faint);">No expectations. No pressure.</p>
+    </div>
+  </section>
+
+  <!-- Stage 2: Full Letter -->
+  <article id="letter-stage" class="hidden max-w-[700px] mx-auto px-4 sm:px-5 pt-16 pb-20">
+    <div id="letter-content" class="letter-sheet px-6 py-10 sm:px-14 sm:py-16">
+      <header class="flex flex-col items-center text-center mb-8 sm:mb-11">
+        <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs italic mb-3"
+             style="background: radial-gradient(circle at 35% 32%, #c05262, var(--seal)); color: #fbf3e7;">
+          K
+        </div>
+        <p class="uppercase tracking-[0.22em] text-xs m-0" style="color: var(--ink-faint);">
+          Just an honest note
+        </p>
+        <div class="w-14 h-px mt-4" style="background: var(--rule);"></div>
+      </header>
+
+      <h1 class="reveal text-3xl sm:text-4xl font-semibold tracking-tight mb-7" style="color: var(--ink);">
+        Akshayaa,
+      </h1>
+
+      <div class="space-y-5 text-[16px] sm:text-[17.5px] leading-[1.88]" style="color: var(--ink);">
+        <p class="reveal">I don't really know how to begin this, but I have something I've wanted to tell you for a while. And before you misunderstand my intention, please read this knowing that I'm not asking you for anything.</p>
+
+        <p class="reveal">For a long time, my life was pretty simple. College, studies, random thoughts, and the usual everyday routine. I thought that was all there was to my little world. And then, somehow, you appeared in it.</p>
+
+        <p class="reveal">At first, it was just another conversation, another person I got to know. But slowly, I started noticing the little things about you.</p>
+
+        <p class="reveal">The way you talk, the way you look when you're thinking, the way you sometimes frown, the way you keep going even when things aren't easy, and that cute smile of yours.</p>
+
+        <p class="reveal">It might sound silly, but sometimes even a small smile from you can make me feel like my day isn't so bad after all.</p>
+
+        <p class="reveal">I started looking forward to our random conversations, your unexpected messages, your silly talks, and even the little things you probably don't realize I notice.</p>
+
+        <p class="reveal">And somewhere along the way, I started liking you.</p>
+
+        <p class="emphasis-line reveal">I like you, Akshayaa.</p>
+
+        <p class="reveal">Not simply because you're beautiful or because of the way you look. I like you because of the person you are. Your personality, your little habits, your way of expressing yourself, your crazy side, and all those small things that make you who you are.</p>
+
+        <p class="reveal">I'm just an ordinary guy, probably like many others who develop feelings for someone. But what I feel is genuine, and I wanted to be honest about it rather than keep pretending that it's nothing.</p>
+
+        <div class="reveal flex items-center justify-center gap-3 py-3" style="color: var(--ink-faint);" aria-hidden="true">
+          <span class="w-8 h-px" style="background: var(--rule);"></span>
+          <span class="text-xs">&#10022;</span>
+          <span class="w-8 h-px" style="background: var(--rule);"></span>
+        </div>
+
+        <p class="reveal">Actually, I thought I would tell you someday, maybe when you developed feelings too. But you spoke about your boundaries before I got the chance to say anything. And I appreciate that you were honest with me.</p>
+
+        <p class="reveal">I know you've already told me that you see us as friends and that you aren't interested in a relationship. I remember that, and I respect it.</p>
+
+        <p class="reveal">I just want you to understand one thing. I'm not telling you this with any bad intention. I'm not expecting you to accept my feelings, change your mind, or feel the same way about me.</p>
+
+        <p class="reveal">And I don't want to become someone different just because I've developed feelings. I want to remain the same Kunal you got to know. The same person who sends random messages, makes silly jokes, irritates you sometimes, and enjoys listening to your stories.</p>
+
+        <p class="reveal">I don't want to pretend that I don't feel anything, because that wouldn't be me. I would rather be genuine about what I feel than act like someone I'm not.</p>
+
+        <p class="reveal">I also understand that feelings can make things complicated, and I don't want you to feel responsible for mine. You don't owe me an answer, an explanation, or anything in return.</p>
+
+        <div class="reveal flex items-center justify-center gap-3 py-3" style="color: var(--ink-faint);" aria-hidden="true">
+          <span class="w-8 h-px" style="background: var(--rule);"></span>
+          <span class="text-xs">&#10022;</span>
+          <span class="w-8 h-px" style="background: var(--rule);"></span>
+        </div>
+
+        <p class="reveal">I don't need you to look at me differently. I just wanted you to know that somewhere in my ordinary little world, you became someone important.</p>
+
+        <p class="reveal">Sometimes, letting someone know how much they mean to you is more important than asking them to feel the same way.</p>
+
+        <p class="reveal">So that's it, madam. No expectations, no pressure, and no hidden conditions.</p>
+
+        <p class="reveal">Whatever you feel, I respect it. And thank you for being someone who made these ordinary days a little more memorable.</p>
+
+        <p class="emphasis-line emphasis-closing reveal">I just wanted you to know.</p>
+
+        <div class="reveal mt-10 pt-6 border-t flex justify-end" style="border-color: var(--rule);">
+          <p class="sig m-0" style="color: var(--ink);">— Kunal <span style="font-family: var(--serif); font-size: 0.72em; color: var(--seal);">&#10084;&#65039;</span></p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="mt-7 flex flex-wrap items-center justify-center gap-3">
+      <button id="close-btn" type="button" class="top-btn">Fold letter back</button>
+      <button id="copy-btn" type="button" class="top-btn">Copy text</button>
+    </footer>
+  </article>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full text-xs opacity-0 pointer-events-none transition-opacity duration-200 z-50"
+       style="background: var(--ink); color: var(--paper);"></div>
+
+  <script>
+    (() => {
+      const envStage = document.getElementById('env-stage');
+      const envelope = document.getElementById('envelope');
+      const sealBtn = document.getElementById('seal-btn');
+      const openTextBtn = document.getElementById('open-text-btn');
+      const letterStage = document.getElementById('letter-stage');
+      const closeBtn = document.getElementById('close-btn');
+      const copyBtn = document.getElementById('copy-btn');
+      const themeToggle = document.getElementById('theme-toggle');
+      const progressBar = document.getElementById('progress-bar');
+      const toast = document.getElementById('toast');
+      const reveals = document.querySelectorAll('.reveal');
+
+      let opened = false;
+      let observer = null;
+      let toastTimer = null;
+
+      themeToggle.addEventListener('click', () => {
+        const evening = document.documentElement.getAttribute('data-theme') === 'evening';
+        if (evening) {
+          document.documentElement.removeAttribute('data-theme');
+          themeToggle.textContent = 'Evening';
+        } else {
+          document.documentElement.setAttribute('data-theme', 'evening');
+          themeToggle.textContent = 'Paper';
+        }
+      });
+
+      function setupObserver() {
+        if (observer) observer.disconnect();
+        if (!('IntersectionObserver' in window)) {
+          reveals.forEach(el => el.classList.add('is-in'));
+          return;
+        }
+        observer = new IntersectionObserver((entries) => {
+          entries.forEach(e => {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-in');
+              observer.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
+        reveals.forEach(el => observer.observe(el));
+      }
+
+      function openLetter() {
+        if (opened) return;
+        opened = true;
+        envelope.classList.add('is-opening');
+        setTimeout(() => {
+          envStage.classList.add('is-hidden');
+          letterStage.classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          setupObserver();
+          Array.from(reveals).slice(0, 4).forEach((el, i) => {
+            setTimeout(() => el.classList.add('is-in'), 100 + i * 130);
+          });
+        }, 620);
+      }
+
+      function closeLetter() {
+        opened = false;
+        letterStage.classList.add('hidden');
+        reveals.forEach(el => el.classList.remove('is-in'));
+        envelope.classList.remove('is-opening');
+        envStage.classList.remove('is-hidden');
+        progressBar.style.width = '0%';
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      envelope.addEventListener('click', openLetter);
+      envelope.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openLetter();
+        }
+      });
+      sealBtn.addEventListener('click', (e) => { e.stopPropagation(); openLetter(); });
+      openTextBtn.addEventListener('click', openLetter);
+      closeBtn.addEventListener('click', closeLetter);
+
+      copyBtn.addEventListener('click', async () => {
+        const text = Array.from(document.querySelectorAll('#letter-content h1, #letter-content p'))
+          .map(el => el.innerText.trim())
+          .filter(Boolean)
+          .join('\n\n');
+        try {
+          await navigator.clipboard.writeText(text);
+          toast.textContent = 'Letter copied';
+        } catch {
+          toast.textContent = 'Could not copy automatically';
+        }
+        toast.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2000);
+      });
+
+      window.addEventListener('scroll', () => {
+        if (!opened) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        progressBar.style.width = max > 0 ? `${Math.min(100, (window.scrollY / max) * 100)}%` : '100%';
+      }, { passive: true });
+    })();
+  </script>
+</body>
+</html>
